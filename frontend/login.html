@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — PMSSS Scholarship Portal</title>
+  <meta name="description" content="Login or register for the PMSSS Scholarship Portal">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-page-bg"></div>
+
+  <!-- Back link -->
+  <a href="index.html" style="position:fixed;top:20px;left:24px;display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:0.875rem;z-index:10">
+    ← Back to Home
+  </a>
+
+  <div class="auth-card animate-slide-up">
+    <div class="auth-header">
+      <div class="auth-logo">🎓</div>
+      <h2>PMSSS Portal</h2>
+      <p>Prime Minister's Special Scholarship Scheme</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs" id="authTabs">
+      <div class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="registerTab" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)" style="display:flex">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" class="form-input" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div style="position:relative">
+          <input id="loginPassword" type="password" class="form-input w-full" placeholder="Enter password" required>
+          <button type="button" onclick="togglePwd('loginPassword', this)"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;color:var(--text-muted);font-size:0.9rem">👁️</button>
+        </div>
+      </div>
+      <div id="loginError" class="alert alert-danger" style="display:none"></div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginBtn">
+        Sign In →
+      </button>
+      <div class="auth-footer">
+        Don't have an account? <a href="#" onclick="switchTab('register')">Register here</a>
+      </div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)" style="display:none;flex-direction:column;gap:14px">
+      <div class="form-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label" for="regName">Full Name *</label>
+          <input id="regName" type="text" class="form-input" placeholder="As per Aadhaar" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPhone">Phone *</label>
+          <input id="regPhone" type="tel" class="form-input" placeholder="10-digit mobile" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email Address *</label>
+        <input id="regEmail" type="email" class="form-input" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regState">Home State *</label>
+        <select id="regState" class="form-select" required>
+          <option value="">Select state</option>
+          <option>Jammu & Kashmir</option><option>Ladakh</option>
+          <option>Andhra Pradesh</option><option>Assam</option>
+          <option>Bihar</option><option>Chhattisgarh</option>
+          <option>Delhi</option><option>Gujarat</option>
+          <option>Haryana</option><option>Himachal Pradesh</option>
+          <option>Jharkhand</option><option>Karnataka</option>
+          <option>Kerala</option><option>Madhya Pradesh</option>
+          <option>Maharashtra</option><option>Manipur</option>
+          <option>Meghalaya</option><option>Mizoram</option>
+          <option>Nagaland</option><option>Odisha</option>
+          <option>Punjab</option><option>Rajasthan</option>
+          <option>Sikkim</option><option>Tamil Nadu</option>
+          <option>Telangana</option><option>Tripura</option>
+          <option>Uttar Pradesh</option><option>Uttarakhand</option>
+          <option>West Bengal</option>
+        </select>
+      </div>
+      <div class="form-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password *</label>
+          <input id="regPassword" type="password" class="form-input" placeholder="Min. 8 characters" required minlength="8">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regConfirm">Confirm Password *</label>
+          <input id="regConfirm" type="password" class="form-input" placeholder="Repeat password" required>
+        </div>
+      </div>
+      <div id="regError" class="alert alert-danger" style="display:none"></div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="regBtn">
+        Create Account →
+      </button>
+      <div class="auth-footer">
+        Already registered? <a href="#" onclick="switchTab('login')">Sign in</a>
+      </div>
+    </form>
+
+    <!-- Admin hint -->
+    <div style="margin-top:20px;padding:12px;background:rgba(37,99,235,0.06);border:1px dashed rgba(37,99,235,0.3);border-radius:var(--radius-md);text-align:center">
+      <div style="font-size:0.72rem;color:var(--text-muted)">
+        <strong style="color:var(--color-primary-light)">Admin:</strong>
+        admin@pmsss.gov.in / Admin@1234
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  // Redirect if already logged in
+  Auth.redirectIfLoggedIn();
+
+  // Check for register hash
+  if (location.hash === '#register') switchTab('register');
+
+  function switchTab(tab) {
+    document.getElementById('loginForm').style.display    = tab === 'login'    ? 'flex' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'flex' : 'none';
+    document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+    document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+  }
+
+  function togglePwd(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('loginError');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner spinner-sm"></div> Signing in...';
+    try {
+      const res = await api.auth.login(
+        document.getElementById('loginEmail').value,
+        document.getElementById('loginPassword').value,
+      );
+      Auth.save(res.data.access_token, res.data.user);
+      Toast.success(`Welcome back, ${res.data.user.name}!`);
+      setTimeout(() => {
+        window.location.href = res.data.user.role === 'admin'
+          ? 'admin/dashboard.html'
+          : 'student/dashboard.html';
+      }, 800);
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = 'flex';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In →';
+    }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const btn = document.getElementById('regBtn');
+    const errEl = document.getElementById('regError');
+    errEl.style.display = 'none';
+
+    const pwd = document.getElementById('regPassword').value;
+    const conf = document.getElementById('regConfirm').value;
+    if (pwd !== conf) {
+      errEl.textContent = 'Passwords do not match';
+      errEl.style.display = 'flex';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner spinner-sm"></div> Creating account...';
+    try {
+      const res = await api.auth.register({
+        name:     document.getElementById('regName').value,
+        email:    document.getElementById('regEmail').value,
+        password: pwd,
+        phone:    document.getElementById('regPhone').value,
+        state:    document.getElementById('regState').value,
+      });
+      Auth.save(res.data.access_token, res.data.user);
+      Toast.success('Account created! Redirecting...');
+      setTimeout(() => window.location.href = 'student/apply.html', 1000);
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = 'flex';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account →';
+    }
+  }
+</script>
+</body>
+</html>

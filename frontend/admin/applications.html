@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applications — PMSSS Admin</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text"><h2>PMSSS Admin</h2><p>Control Panel</p></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Management</div>
+        <a href="dashboard.html"    class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="applications.html" class="nav-link active"><span class="nav-icon">📋</span> Applications</a>
+        <a href="verification.html" class="nav-link"><span class="nav-icon">🔬</span> CV Verification</a>
+        <a href="disbursement.html" class="nav-link"><span class="nav-icon">💰</span> Disbursements</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" data-user-avatar style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div>
+        <div class="user-info"><h5 data-user-name>Admin</h5><p>Administrator</p></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" data-logout>↩ Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>📋 All Applications</h1>
+        <p>Review, approve, reject and manage scholarship applications</p>
+      </div>
+      <div class="top-bar-right">
+        <button class="btn btn-ghost btn-sm" id="sidebarToggle">☰</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- Filters -->
+      <div class="glass-card" style="padding:16px 20px;margin-bottom:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div class="search-input-wrap" style="flex:1;min-width:200px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="form-input search-input" placeholder="Search by name or state..." oninput="filterApps()">
+        </div>
+        <select id="statusFilter" class="table-filter-select" onchange="loadApps()">
+          <option value="">All Statuses</option>
+          <option value="submitted">Submitted</option>
+          <option value="under_review">Under Review</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="disbursed">Disbursed</option>
+          <option value="draft">Draft</option>
+        </select>
+        <select id="categoryFilter" class="table-filter-select" onchange="loadApps()">
+          <option value="">All Categories</option>
+          <option value="general">General</option>
+          <option value="obc">OBC</option>
+          <option value="sc">SC</option>
+          <option value="st">ST</option>
+          <option value="ews">EWS</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="loadApps()">Apply Filters</button>
+      </div>
+
+      <!-- Table -->
+      <div class="glass-card">
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>State</th>
+                <th>Category</th>
+                <th>Marks %</th>
+                <th>Income</th>
+                <th>CV Status</th>
+                <th>App Status</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appsTableBody">
+              <tr><td colspan="10" style="text-align:center;padding:50px">
+                <div class="spinner" style="margin:0 auto 12px"></div>
+                <div style="color:var(--text-muted)">Loading applications...</div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--color-border)">
+          <span id="paginationInfo" style="font-size:0.8rem;color:var(--text-muted)">—</span>
+          <div style="display:flex;gap:8px">
+            <button id="prevPage" class="btn btn-ghost btn-sm" onclick="changePage(-1)" disabled>← Prev</button>
+            <button id="nextPage" class="btn btn-ghost btn-sm" onclick="changePage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>Review Application</h4>
+      <button class="modal-close" onclick="Modal.close('reviewModal')">✕</button>
+    </div>
+    <input type="hidden" id="reviewAppId">
+    <div class="form-group" style="margin-bottom:16px">
+      <label class="form-label">Decision *</label>
+      <select id="reviewStatus" class="form-select">
+        <option value="approved">✅ Approve</option>
+        <option value="rejected">❌ Reject</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label class="form-label">Scholarship Amount (₹)</label>
+      <input id="reviewAmount" type="number" class="form-input" placeholder="Leave blank to use default">
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">Remarks</label>
+      <textarea id="reviewRemarks" class="form-textarea" placeholder="Add remarks for the applicant..."></textarea>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary btn-full" onclick="submitReview()">Submit Decision</button>
+      <button class="btn btn-ghost" onclick="Modal.close('reviewModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  let currentPage = 1;
+  let allApps = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!Auth.requireAuth('admin')) return;
+    initSidebar();
+    loadApps();
+  });
+
+  async function loadApps() {
+    const status   = document.getElementById('statusFilter').value;
+    const category = document.getElementById('categoryFilter').value;
+    const params = { page: currentPage, limit: 20 };
+    if (status)   params.status   = status;
+    if (category) params.category = category;
+    try {
+      const res = await api.admin.listApps(params);
+      allApps = res.data || [];
+      renderTable(allApps);
+      document.getElementById('paginationInfo').textContent = `Showing ${allApps.length} of ${res.total || allApps.length} applications`;
+      document.getElementById('prevPage').disabled = currentPage === 1;
+      document.getElementById('nextPage').disabled = allApps.length < 20;
+    } catch (err) { Toast.error(err.message); }
+  }
+
+  function filterApps() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = q ? allApps.filter(a =>
+      (a.student_name||'').toLowerCase().includes(q) ||
+      (a.personal_info?.state||'').toLowerCase().includes(q) ||
+      (a.student_email||'').toLowerCase().includes(q)
+    ) : allApps;
+    renderTable(filtered);
+  }
+
+  function renderTable(apps) {
+    const tbody = document.getElementById('appsTableBody');
+    if (!apps.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:50px;color:var(--text-muted)">No applications found</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = apps.map((a, i) => `
+      <tr>
+        <td style="font-weight:600;color:var(--text-muted)">${((currentPage-1)*20)+i+1}</td>
+        <td>
+          <div style="font-weight:600;color:var(--text-primary)">${a.student_name||'—'}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">${a.student_email||''}</div>
+        </td>
+        <td>${a.personal_info?.state||'—'}</td>
+        <td><span class="badge badge-submitted">${(a.personal_info?.category||'—').toUpperCase()}</span></td>
+        <td>${a.academic_info?.percentage||'—'}%</td>
+        <td style="font-size:0.8rem">${a.family_info?.annual_income ? fmt.currency(a.family_info.annual_income) : '—'}</td>
+        <td>
+          <span style="font-size:0.78rem;color:var(--color-success)">${a.cv_passed_count||0}</span>
+          <span style="font-size:0.72rem;color:var(--text-muted)">/${a.documents_count||5} ✓</span>
+        </td>
+        <td>${fmt.status(a.status)}</td>
+        <td style="font-size:0.78rem">${fmt.date(a.submitted_at)}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <a href="verification.html?id=${a.id}" class="btn btn-sm btn-ghost">🔬 View</a>
+            ${['submitted','under_review'].includes(a.status) ? `<button class="btn btn-sm btn-primary" onclick="openReview('${a.id}')">Review</button>` : ''}
+            ${a.status==='approved' ? `<button class="btn btn-sm btn-success" onclick="quickDisburse('${a.id}')">💰 Pay</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function changePage(delta) {
+    currentPage = Math.max(1, currentPage + delta);
+    loadApps();
+  }
+
+  function openReview(id) {
+    document.getElementById('reviewAppId').value = id;
+    Modal.open('reviewModal');
+  }
+
+  async function submitReview() {
+    const id      = document.getElementById('reviewAppId').value;
+    const status  = document.getElementById('reviewStatus').value;
+    const remarks = document.getElementById('reviewRemarks').value;
+    const amount  = document.getElementById('reviewAmount').value;
+    try {
+      Loader.show('Submitting review...');
+      await api.admin.review(id, { status, remarks, scholarship_amount: amount ? parseFloat(amount) : null });
+      Modal.close('reviewModal');
+      Toast.success(`Application ${status} successfully`);
+      await loadApps();
+    } catch (err) { Toast.error(err.message); }
+    finally { Loader.hide(); }
+  }
+
+  async function quickDisburse(id) {
+    if (!confirm('Disburse scholarship to this applicant?')) return;
+    try {
+      Loader.show('Disbursing...');
+      const res = await api.admin.disburse(id);
+      Toast.success(`Disbursed! Ref: ${res.data?.transaction_ref}`);
+      await loadApps();
+    } catch (err) { Toast.error(err.message); }
+    finally { Loader.hide(); }
+  }
+
+  window.openReview = openReview;
+  window.submitReview = submitReview;
+  window.quickDisburse = quickDisburse;
+  window.filterApps = filterApps;
+  window.loadApps = loadApps;
+  window.changePage = changePage;
+</script>
+</body>
+</html>

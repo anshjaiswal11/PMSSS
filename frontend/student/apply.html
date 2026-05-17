@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Scholarship — PMSSS</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text"><h2>PMSSS</h2><p>Student Portal</p></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Application</div>
+        <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="apply.html"     class="nav-link active"><span class="nav-icon">📝</span> Apply Now</a>
+        <a href="documents.html" class="nav-link"><span class="nav-icon">📂</span> My Documents</a>
+        <a href="status.html"    class="nav-link"><span class="nav-icon">🔍</span> Track Status</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" data-user-avatar>?</div>
+        <div class="user-info"><h5 data-user-name>Student</h5><p data-user-role>student</p></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" data-logout>↩ Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>📝 Scholarship Application</h1>
+        <p>Fill all sections carefully — information will be verified against your documents</p>
+      </div>
+      <div class="top-bar-right">
+        <button class="btn btn-ghost btn-sm" id="sidebarToggle">☰</button>
+      </div>
+    </div>
+
+    <div class="page-content" id="formContainer">
+
+      <!-- Step Wizard -->
+      <div class="glass-card" style="padding:28px;margin-bottom:28px">
+        <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.8rem;color:var(--text-muted)">Application Progress</span>
+          <span id="stepLabel" style="font-size:0.82rem;font-weight:600;color:var(--color-primary-light)">Step 1 of 5</span>
+        </div>
+        <div class="progress-bar" style="height:8px;margin-bottom:28px">
+          <div class="progress-bar-fill" id="formProgress" style="width:0%"></div>
+        </div>
+        <div class="step-wizard">
+          <div class="step-item active" id="stepIndicator-0">
+            <div class="step-num" style="position:relative">1<span class="step-label">Personal</span></div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-item" id="stepIndicator-1">
+            <div class="step-num" style="position:relative">2<span class="step-label">Academic</span></div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-item" id="stepIndicator-2">
+            <div class="step-num" style="position:relative">3<span class="step-label">Family</span></div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-item" id="stepIndicator-3">
+            <div class="step-num" style="position:relative">4<span class="step-label">Bank</span></div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-item" id="stepIndicator-4">
+            <div class="step-num" style="position:relative">5<span class="step-label">Review</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Personal Info -->
+      <div id="step-personal">
+        <div class="glass-card" style="padding:28px">
+          <div class="form-section-title">👤 Personal Information</div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Full Name (as per Aadhaar) *</label>
+              <input id="pi_full_name" name="pi_full_name" type="text" class="form-input" placeholder="Enter full name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Birth *</label>
+              <input id="pi_dob" name="pi_dob" type="date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender *</label>
+              <select id="pi_gender" name="pi_gender" class="form-select" required>
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="pi_category" name="pi_category" class="form-select" required>
+                <option value="">Select category</option>
+                <option value="general">General</option>
+                <option value="obc">OBC</option>
+                <option value="sc">SC</option>
+                <option value="st">ST</option>
+                <option value="ews">EWS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Number *</label>
+              <input id="pi_phone" name="pi_phone" type="tel" class="form-input" placeholder="10-digit mobile" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Aadhaar Number *</label>
+              <input id="pi_aadhaar_number" name="pi_aadhaar_number" type="text" class="form-input" placeholder="12-digit Aadhaar" required maxlength="12" pattern="[0-9]{12}">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Full Address *</label>
+              <textarea id="pi_address" name="pi_address" class="form-textarea" placeholder="House no., Street, Locality" required style="min-height:70px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input id="pi_city" name="pi_city" type="text" class="form-input" placeholder="City name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <select id="pi_state" name="pi_state" class="form-select" required>
+                <option value="">Select state</option>
+                <option>Jammu & Kashmir</option><option>Ladakh</option>
+                <option>Andhra Pradesh</option><option>Bihar</option>
+                <option>Delhi</option><option>Gujarat</option>
+                <option>Haryana</option><option>Karnataka</option>
+                <option>Kerala</option><option>Madhya Pradesh</option>
+                <option>Maharashtra</option><option>Odisha</option>
+                <option>Punjab</option><option>Rajasthan</option>
+                <option>Tamil Nadu</option><option>Telangana</option>
+                <option>Uttar Pradesh</option><option>West Bengal</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pincode *</label>
+              <input id="pi_pincode" name="pi_pincode" type="text" class="form-input" placeholder="6-digit pincode" required maxlength="6">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Academic -->
+      <div id="step-academic" style="display:none">
+        <div class="glass-card" style="padding:28px">
+          <div class="form-section-title">🎓 Academic Information</div>
+          <div class="form-grid-2">
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">School/College Name *</label>
+              <input id="ai_school_name" name="ai_school_name" type="text" class="form-input" placeholder="Full name of institution" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Board/University *</label>
+              <select id="ai_board" name="ai_board" class="form-select" required>
+                <option value="">Select board</option>
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE">ICSE/ISC</option>
+                <option value="State Board">State Board</option>
+                <option value="JKBOSE">JKBOSE</option>
+                <option value="NIOS">NIOS</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Passing Year *</label>
+              <input id="ai_passing_year" name="ai_passing_year" type="number" class="form-input" placeholder="e.g. 2024" min="2010" max="2025" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Percentage / CGPA *</label>
+              <input id="ai_percentage" name="ai_percentage" type="number" class="form-input" placeholder="e.g. 78.5" min="0" max="100" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stream</label>
+              <select id="ai_stream" name="ai_stream" class="form-select">
+                <option value="">Select stream</option>
+                <option value="Science">Science</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Arts">Arts/Humanities</option>
+                <option value="Vocational">Vocational</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subjects (optional)</label>
+              <input id="ai_subjects" name="ai_subjects" type="text" class="form-input" placeholder="e.g. Physics, Chemistry, Maths">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Family -->
+      <div id="step-family" style="display:none">
+        <div class="glass-card" style="padding:28px">
+          <div class="form-section-title">👨‍👩‍👦 Family & Income Information</div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Father's Name *</label>
+              <input id="fi_father_name" name="fi_father_name" type="text" class="form-input" placeholder="Father's full name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mother's Name *</label>
+              <input id="fi_mother_name" name="fi_mother_name" type="text" class="form-input" placeholder="Mother's full name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Annual Family Income (₹) *</label>
+              <input id="fi_annual_income" name="fi_annual_income" type="number" class="form-input" placeholder="Total annual income" required max="800000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parent's Occupation *</label>
+              <input id="fi_occupation" name="fi_occupation" type="text" class="form-input" placeholder="e.g. Farmer, Teacher" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Number of Siblings</label>
+              <input id="fi_siblings_count" name="fi_siblings_count" type="number" class="form-input" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Family Size *</label>
+              <input id="fi_family_size" name="fi_family_size" type="number" class="form-input" placeholder="Number of family members" required min="1" max="20">
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top:16px">
+            ℹ️ Annual family income must be ≤ ₹8,00,000 for PMSSS eligibility.
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Bank -->
+      <div id="step-bank" style="display:none">
+        <div class="glass-card" style="padding:28px">
+          <div class="form-section-title">🏦 Bank Account Details</div>
+          <div class="alert alert-warning" style="margin-bottom:20px">
+            ⚠️ Scholarship will be credited directly to this account. Ensure details are correct.
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Account Holder Name *</label>
+              <input id="bi_account_holder" name="bi_account_holder" type="text" class="form-input" placeholder="Name as per bank records" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Number *</label>
+              <input id="bi_account_number" name="bi_account_number" type="text" class="form-input" placeholder="Bank account number" required minlength="9" maxlength="18">
+            </div>
+            <div class="form-group">
+              <label class="form-label">IFSC Code *</label>
+              <input id="bi_ifsc_code" name="bi_ifsc_code" type="text" class="form-input" placeholder="e.g. SBIN0001234" required maxlength="11" style="text-transform:uppercase">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bank Name *</label>
+              <input id="bi_bank_name" name="bi_bank_name" type="text" class="form-input" placeholder="e.g. State Bank of India" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Branch Name *</label>
+              <input id="bi_branch" name="bi_branch" type="text" class="form-input" placeholder="Branch location" required>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Review -->
+      <div id="step-review" style="display:none">
+        <div class="glass-card" style="padding:28px">
+          <div class="form-section-title">✅ Review Your Application</div>
+          <div id="reviewContent">
+            <div style="text-align:center;padding:40px;color:var(--text-muted)">Loading review...</div>
+          </div>
+          <div class="alert alert-info" style="margin-top:20px">
+            ℹ️ After saving, you will upload your documents and then submit the application.
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px">
+        <button id="prevBtn" class="btn btn-ghost btn-lg" style="display:none">← Previous</button>
+        <div style="flex:1"></div>
+        <button id="nextBtn" class="btn btn-primary btn-lg">Next Step →</button>
+        <button id="submitBtn" class="btn btn-success btn-lg" style="display:none">💾 Save & Continue to Documents</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/application-form.js"></script>
+<script>
+  // Sync step wizard with step items
+  const origShowStep = showStep;
+  window.showStep = function(idx) {
+    origShowStep(idx);
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('done', i < idx);
+    });
+    document.getElementById('stepLabel').textContent = `Step ${idx+1} of 5`;
+  };
+</script>
+</body>
+</html>

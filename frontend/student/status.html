@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Application — PMSSS</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text"><h2>PMSSS</h2><p>Student Portal</p></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Application</div>
+        <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="apply.html"     class="nav-link"><span class="nav-icon">📝</span> Apply Now</a>
+        <a href="documents.html" class="nav-link"><span class="nav-icon">📂</span> My Documents</a>
+        <a href="status.html"    class="nav-link active"><span class="nav-icon">🔍</span> Track Status</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" data-user-avatar>?</div>
+        <div class="user-info"><h5 data-user-name>Student</h5><p data-user-role>student</p></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" data-logout>↩ Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>🔍 Application Status</h1>
+        <p>Track your scholarship application and CV verification results</p>
+      </div>
+      <div class="top-bar-right">
+        <button class="btn btn-ghost btn-sm" onclick="location.reload()">🔄 Refresh</button>
+        <button class="btn btn-ghost btn-sm" id="sidebarToggle">☰</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <div id="statusContent">
+        <div style="text-align:center;padding:60px"><div class="spinner" style="margin:0 auto"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.requireAuth('student')) return;
+  initSidebar();
+
+  try {
+    const res = await api.dashboard.student();
+    const data = res.data;
+    if (!data.has_application) {
+      document.getElementById('statusContent').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <h3>No Application Found</h3>
+          <p style="margin-bottom:20px">Create an application to start tracking status.</p>
+          <a href="apply.html" class="btn btn-primary">Start Application</a>
+        </div>`;
+      return;
+    }
+
+    const app = data.application;
+    const docs = data.documents || [];
+    const disb = data.disbursement;
+
+    const statuses = [
+      { key: 'draft',        label: 'Application Created',   icon: '📝', desc: 'Your application draft is saved.' },
+      { key: 'submitted',    label: 'Submitted for Review',  icon: '📤', desc: 'Application submitted. Documents being verified.' },
+      { key: 'under_review', label: 'Under Review',          icon: '🔍', desc: 'Admin is reviewing your application and CV results.' },
+      { key: 'approved',     label: 'Application Approved',  icon: '✅', desc: 'Congratulations! Your application is approved.' },
+      { key: 'disbursed',    label: 'Scholarship Disbursed', icon: '💰', desc: 'Scholarship credited to your bank account.' },
+    ];
+    const currentIdx = statuses.findIndex(s => s.key === app.status);
+
+    document.getElementById('statusContent').innerHTML = `
+      <!-- Status Card -->
+      <div class="glass-card" style="padding:28px;margin-bottom:28px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px">APPLICATION ID</div>
+            <div style="font-size:1.1rem;font-weight:800;font-family:monospace;color:var(--text-primary)">#${app.id?.slice(-12).toUpperCase()}</div>
+          </div>
+          ${fmt.status(app.status)}
+        </div>
+        ${app.remarks ? `<div class="alert alert-warning" style="margin-top:16px">📝 Remarks: ${app.remarks}</div>` : ''}
+      </div>
+
+      <!-- Timeline -->
+      <div class="glass-card" style="padding:28px;margin-bottom:28px">
+        <h4 style="margin-bottom:24px">📊 Application Timeline</h4>
+        <div class="timeline">
+          ${statuses.map((s, i) => {
+            const done = i <= currentIdx;
+            const active = i === currentIdx;
+            const type = active ? (app.status === 'rejected' ? 'danger' : 'success') : done ? 'success' : '';
+            return `
+              <div class="timeline-item">
+                <div class="timeline-dot ${type}">${done ? s.icon : '○'}</div>
+                <div class="timeline-content">
+                  <div class="timeline-title" style="color:${done?'var(--text-primary)':'var(--text-muted)'}">${s.label}</div>
+                  <div class="timeline-desc">${done ? s.desc : 'Pending'}</div>
+                  ${active && app.submitted_at ? `<div class="timeline-time">${fmt.datetime(app.submitted_at)}</div>` : ''}
+                </div>
+              </div>`;
+          }).join('')}
+          ${app.status === 'rejected' ? `
+            <div class="timeline-item">
+              <div class="timeline-dot danger">❌</div>
+              <div class="timeline-content">
+                <div class="timeline-title" style="color:var(--color-danger)">Application Rejected</div>
+                <div class="timeline-desc">${app.remarks || 'Application was rejected. Contact support for details.'}</div>
+              </div>
+            </div>` : ''}
+        </div>
+      </div>
+
+      <!-- CV Results Summary -->
+      <div class="glass-card" style="padding:28px;margin-bottom:28px">
+        <h4 style="margin-bottom:20px">🔬 Document Verification Results</h4>
+        <div class="grid-2 gap-4">
+          ${docs.map(d => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--color-surface-2);border-radius:var(--radius-md);border:1px solid var(--color-border)">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:1.3rem">${{photo:'🖼️',aadhaar:'🪪',income_certificate:'📄',marksheet:'📝',bank_passbook:'🏦'}[d.doc_type]||'📎'}</span>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:600">${d.label}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted)">${d.uploaded ? 'Uploaded' : 'Not uploaded'}</div>
+                </div>
+              </div>
+              ${d.cv_status ? `<span class="badge badge-${d.cv_status}">${d.cv_status.replace(/_/g,' ')}</span>` : '<span class="badge badge-pending">Pending</span>'}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Disbursement -->
+      ${disb ? `
+        <div class="glass-card" style="padding:28px;border-left:4px solid var(--color-success)">
+          <h4 style="color:var(--color-success);margin-bottom:16px">💰 Disbursement Details</h4>
+          <div class="grid-3 gap-6">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">Amount Received</div>
+              <div style="font-size:1.8rem;font-weight:800;color:var(--color-success)">${fmt.currency(disb.amount)}</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">Date</div>
+              <div style="font-weight:600">${fmt.date(disb.disbursed_at)}</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">Transaction Reference</div>
+              <div style="font-weight:600;font-family:monospace;font-size:0.85rem">${disb.transaction_ref}</div>
+            </div>
+          </div>
+        </div>` : ''}
+    `;
+  } catch (err) {
+    Toast.error(err.message);
+  }
+});
+</script>
+</body>
+</html>

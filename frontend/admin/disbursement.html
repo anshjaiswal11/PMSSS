@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disbursements — PMSSS Admin</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text"><h2>PMSSS Admin</h2><p>Control Panel</p></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Management</div>
+        <a href="dashboard.html"    class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="applications.html" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+        <a href="verification.html" class="nav-link"><span class="nav-icon">🔬</span> CV Verification</a>
+        <a href="disbursement.html" class="nav-link active"><span class="nav-icon">💰</span> Disbursements</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" data-user-avatar style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div>
+        <div class="user-info"><h5 data-user-name>Admin</h5><p>Administrator</p></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" data-logout>↩ Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>💰 Disbursement Management</h1>
+        <p>Track and manage all scholarship disbursements</p>
+      </div>
+      <div class="top-bar-right">
+        <button class="btn btn-primary btn-sm" onclick="loadApprovedApps()">⚡ Batch Disburse Approved</button>
+        <button class="btn btn-ghost btn-sm" id="sidebarToggle">☰</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:28px">
+        <div class="glass-card stat-card" style="--card-accent:var(--color-success);--icon-bg:rgba(16,185,129,0.15)">
+          <div class="stat-card-icon">💰</div>
+          <div class="stat-card-value" id="totalDisbursed">—</div>
+          <div class="stat-card-label">Total Disbursements</div>
+        </div>
+        <div class="glass-card stat-card" style="--card-accent:#7c3aed;--icon-bg:rgba(124,58,237,0.15)">
+          <div class="stat-card-icon">🏦</div>
+          <div class="stat-card-value" id="totalAmount" style="font-size:1.2rem">—</div>
+          <div class="stat-card-label">Total Amount Paid</div>
+        </div>
+        <div class="glass-card stat-card" style="--card-accent:var(--color-warning);--icon-bg:rgba(245,158,11,0.15)">
+          <div class="stat-card-icon">⏳</div>
+          <div class="stat-card-value" id="pendingCount">—</div>
+          <div class="stat-card-label">Approved (Pending Pay)</div>
+        </div>
+        <div class="glass-card stat-card" style="--card-accent:var(--color-info);--icon-bg:rgba(6,182,212,0.15)">
+          <div class="stat-card-icon">📋</div>
+          <div class="stat-card-value" id="avgAmount">—</div>
+          <div class="stat-card-label">Avg. Amount</div>
+        </div>
+      </div>
+
+      <!-- Approved but not disbursed -->
+      <div class="glass-card" style="margin-bottom:24px" id="approvedSection">
+        <div class="table-header" style="padding:20px 20px 0">
+          <h4>✅ Approved — Awaiting Disbursement</h4>
+          <button class="btn btn-success btn-sm" onclick="disburseAll()">💰 Disburse All</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr><th>Student</th><th>Category</th><th>Marks</th><th>Amount</th><th>Bank</th><th>Action</th></tr>
+            </thead>
+            <tbody id="approvedTableBody">
+              <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Disbursement History -->
+      <div class="glass-card">
+        <div class="table-header" style="padding:20px 20px 0">
+          <h4>📜 Disbursement History</h4>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Student</th><th>Amount</th><th>Transaction Ref</th><th>Bank Details</th><th>Date</th><th>Disbursed By</th></tr>
+            </thead>
+            <tbody id="disbursementsTableBody">
+              <tr><td colspan="7" style="text-align:center;padding:40px">
+                <div class="spinner" style="margin:0 auto"></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:16px 20px;border-top:1px solid var(--color-border);display:flex;justify-content:space-between">
+          <span id="disbInfo" style="font-size:0.8rem;color:var(--text-muted)">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!Auth.requireAuth('admin')) return;
+    initSidebar();
+    loadDisbursements();
+    loadApprovedApps();
+  });
+
+  let disbursements = [];
+
+  async function loadDisbursements() {
+    try {
+      const res = await api.admin.disbursements(1);
+      disbursements = res.data || [];
+      renderDisbursementsTable(disbursements);
+
+      // Stats
+      const total = disbursements.length;
+      const sum   = disbursements.reduce((acc, d) => acc + (d.amount || 0), 0);
+      const avg   = total ? sum / total : 0;
+      document.getElementById('totalDisbursed').textContent = total;
+      document.getElementById('totalAmount').textContent = fmt.currency(sum);
+      document.getElementById('avgAmount').textContent = fmt.currency(avg);
+      document.getElementById('disbInfo').textContent = `Showing ${total} disbursements`;
+    } catch (err) { Toast.error(err.message); }
+  }
+
+  function renderDisbursementsTable(data) {
+    const tbody = document.getElementById('disbursementsTableBody');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">No disbursements yet</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map((d, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>
+          <div style="font-weight:600">${d.student_name || '—'}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">${d.student_email || ''}</div>
+        </td>
+        <td style="font-weight:700;color:var(--color-success)">${fmt.currency(d.amount)}</td>
+        <td><code style="font-size:0.78rem;color:var(--color-primary-light)">${d.transaction_ref || '—'}</code></td>
+        <td>
+          <div style="font-size:0.78rem">${d.bank_info?.bank_name || '—'}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">${d.bank_info?.account_number ? '••••' + d.bank_info.account_number.slice(-4) : ''}</div>
+        </td>
+        <td style="font-size:0.8rem">${fmt.date(d.disbursed_at)}</td>
+        <td style="font-size:0.8rem;color:var(--text-muted)">${d.disbursed_by_name || '—'}</td>
+      </tr>`).join('');
+  }
+
+  async function loadApprovedApps() {
+    try {
+      const res = await api.admin.listApps({ status: 'approved', limit: 50 });
+      const apps = res.data || [];
+      document.getElementById('pendingCount').textContent = apps.length;
+      renderApprovedTable(apps);
+    } catch (err) { Toast.error(err.message); }
+  }
+
+  function renderApprovedTable(apps) {
+    const tbody = document.getElementById('approvedTableBody');
+    if (!apps.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">No approved applications pending disbursement</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = apps.map(a => `
+      <tr>
+        <td>
+          <div style="font-weight:600">${a.student_name || '—'}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">${a.student_email || ''}</div>
+        </td>
+        <td><span class="badge badge-submitted">${(a.personal_info?.category||'—').toUpperCase()}</span></td>
+        <td>${a.academic_info?.percentage || '—'}%</td>
+        <td style="font-weight:700;color:var(--color-success)">${fmt.currency(a.scholarship_amount)}</td>
+        <td>
+          <div style="font-size:0.78rem">${a.bank_info?.bank_name || '—'}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">IFSC: ${a.bank_info?.ifsc_code || '—'}</div>
+        </td>
+        <td>
+          <button class="btn btn-success btn-sm" onclick="disburseOne('${a.id}')">💰 Disburse</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function disburseOne(id) {
+    if (!confirm('Disburse scholarship to this applicant?')) return;
+    try {
+      Loader.show('Disbursing...');
+      const res = await api.admin.disburse(id);
+      Toast.success(`Disbursed! Ref: ${res.data?.transaction_ref}`);
+      await loadDisbursements();
+      await loadApprovedApps();
+    } catch (err) { Toast.error(err.message); }
+    finally { Loader.hide(); }
+  }
+
+  async function disburseAll() {
+    const tbody = document.getElementById('approvedTableBody');
+    const rows = tbody.querySelectorAll('button[onclick^="disburseOne"]');
+    if (!rows.length) return Toast.warning('No approved applications to disburse');
+    if (!confirm(`Disburse scholarship to ALL ${rows.length} approved applicants?`)) return;
+
+    const ids = Array.from(rows).map(b => b.getAttribute('onclick').match(/'([^']+)'/)[1]);
+    Loader.show('Processing batch disbursement...');
+    let success = 0, failed = 0;
+    for (const id of ids) {
+      try { await api.admin.disburse(id); success++; }
+      catch { failed++; }
+    }
+    Loader.hide();
+    Toast.success(`Batch complete: ${success} disbursed, ${failed} failed`);
+    await loadDisbursements();
+    await loadApprovedApps();
+  }
+
+  function exportCSV() {
+    if (!disbursements.length) { Toast.warning('No data to export'); return; }
+    const headers = ['Student Name','Email','Amount','Transaction Ref','Bank','IFSC','Date','Disbursed By'];
+    const rows = disbursements.map(d => [
+      d.student_name||'', d.student_email||'', d.amount||0,
+      d.transaction_ref||'', d.bank_info?.bank_name||'', d.bank_info?.ifsc_code||'',
+      d.disbursed_at ? new Date(d.disbursed_at).toLocaleDateString('en-IN') : '',
+      d.disbursed_by_name||'',
+    ]);
+    const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'pmsss_disbursements.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  window.disburseOne = disburseOne;
+  window.disburseAll = disburseAll;
+  window.loadApprovedApps = loadApprovedApps;
+  window.exportCSV = exportCSV;
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMSSS — Paperless Scholarship Disbursement System</title>
+  <meta name="description" content="Prime Minister's Special Scholarship Scheme — Automated document verification and paperless scholarship disbursement using computer vision.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="landing-nav">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🎓</div>
+    <div class="nav-brand-text">
+      <h2>PMSSS</h2>
+      <p>Scholarship Portal</p>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#about">About</a>
+  </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-ghost btn-sm">Sign In</a>
+    <a href="login.html#register" class="btn btn-primary btn-sm">Apply Now</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Floating particles -->
+  <div class="particle" style="width:200px;height:200px;top:10%;left:5%;animation-duration:10s"></div>
+  <div class="particle" style="width:150px;height:150px;top:60%;right:8%;animation-duration:14s;animation-delay:-4s"></div>
+  <div class="particle" style="width:100px;height:100px;top:30%;right:20%;animation-duration:8s;animation-delay:-2s;background:linear-gradient(135deg,#10b981,#059669)"></div>
+
+  <div class="hero-content animate-fade-in">
+    <div class="hero-badge">
+      🇮🇳 Government of India Initiative · PMSSS 2024-25
+    </div>
+    <h1>
+      Paperless Scholarship<br>
+      <span class="text-gradient">Powered by AI Vision</span>
+    </h1>
+    <p class="hero-desc">
+      Apply for the Prime Minister's Special Scholarship Scheme online. Our automated
+      computer vision system verifies your documents in real-time — no manual paperwork, no queues.
+    </p>
+    <div class="hero-actions">
+      <a href="login.html#register" class="btn btn-primary btn-xl" id="applyNowBtn">
+        🚀 Apply for Scholarship
+      </a>
+      <a href="login.html" class="btn btn-ghost btn-xl">
+        Sign In →
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div style="text-align:center">
+        <div class="hero-stat-value text-gradient">₹32,000</div>
+        <div class="hero-stat-label">Annual Scholarship</div>
+      </div>
+      <div style="text-align:center;border-left:1px solid var(--color-border);border-right:1px solid var(--color-border);padding:0 48px">
+        <div class="hero-stat-value text-gradient">< 5 min</div>
+        <div class="hero-stat-label">Document Verification</div>
+      </div>
+      <div style="text-align:center">
+        <div class="hero-stat-value text-gradient">100%</div>
+        <div class="hero-stat-label">Paperless Process</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Why PMSSS Portal?</div>
+      <h2>Everything Automated,<br><span class="text-gradient">Nothing Manual</span></h2>
+      <p style="color:var(--text-secondary);margin-top:12px;max-width:500px;margin-left:auto;margin-right:auto">
+        Classical computer vision algorithms process your documents instantly — OCR, tamper detection, face verification, and eligibility checks.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(37,99,235,0.15)">🔍</div>
+        <h3>Smart OCR Extraction</h3>
+        <p>Tesseract + OpenCV automatically reads your Aadhaar number, income, marks, and bank details from uploaded documents with high accuracy.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.15)">🛡️</div>
+        <h3>Tamper Detection</h3>
+        <p>Error Level Analysis (ELA) and copy-move forgery detection ensure document authenticity, flagging any manipulated images automatically.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(124,58,237,0.15)">👤</div>
+        <h3>Face Verification</h3>
+        <p>Haar Cascade face detection validates your passport photo and matches it against your Aadhaar card for identity confirmation.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.15)">📐</div>
+        <h3>Document Alignment</h3>
+        <p>Automatic perspective correction and deskewing ensures your scanned documents are properly aligned for maximum OCR accuracy.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(6,182,212,0.15)">⚡</div>
+        <h3>Instant Processing</h3>
+        <p>Documents are processed in real-time as you upload them. Track CV analysis status with live updates on your dashboard.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background:rgba(239,68,68,0.15)">💰</div>
+        <h3>Direct Disbursement</h3>
+        <p>Once approved, scholarship amounts are disbursed directly to your verified bank account with full transaction tracking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Simple 5-Step Process</div>
+      <h2>How It <span class="text-gradient">Works</span></h2>
+    </div>
+
+    <div class="steps-flow">
+      <div class="flow-step">
+        <div class="flow-step-num">1</div>
+        <h4>Register & Login</h4>
+        <p>Create your student account with basic details</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">2</div>
+        <h4>Fill Application</h4>
+        <p>Complete the multi-step application form</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">3</div>
+        <h4>Upload Documents</h4>
+        <p>Upload 5 required documents digitally</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">4</div>
+        <h4>AI Verification</h4>
+        <p>Our CV pipeline verifies all documents</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">5</div>
+        <h4>Receive Scholarship</h4>
+        <p>Amount disbursed directly to your bank</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Documents Required -->
+<section id="about" style="padding:80px 0">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Documents Required</div>
+      <h2>What You <span class="text-gradient">Need to Upload</span></h2>
+    </div>
+    <div class="grid-3 gap-4" style="max-width:900px;margin:0 auto">
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">🖼️</span>
+        <div><div style="font-weight:600">Passport Photo</div><div style="font-size:0.78rem;color:var(--text-muted)">Recent color photograph</div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">🪪</span>
+        <div><div style="font-weight:600">Aadhaar Card</div><div style="font-size:0.78rem;color:var(--text-muted)">Both sides preferred</div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">📄</span>
+        <div><div style="font-weight:600">Income Certificate</div><div style="font-size:0.78rem;color:var(--text-muted)">Issued by govt. authority</div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">📝</span>
+        <div><div style="font-weight:600">10th/12th Marksheet</div><div style="font-size:0.78rem;color:var(--text-muted)">Min. 60% required</div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">🏦</span>
+        <div><div style="font-weight:600">Bank Passbook</div><div style="font-size:0.78rem;color:var(--text-muted)">First page with account details</div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;display:flex;align-items:center;gap:12px;border:1px dashed var(--color-primary);background:rgba(37,99,235,0.04)">
+        <span style="font-size:1.8rem">✅</span>
+        <div><div style="font-weight:600;color:var(--color-primary-light)">That's All!</div><div style="font-size:0.78rem;color:var(--text-muted)">No physical copies needed</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card glass-card">
+      <div class="section-tag">Limited Slots Available</div>
+      <h2 style="margin:16px 0">Ready to Apply for<br><span class="text-gradient">PMSSS 2024-25?</span></h2>
+      <p style="color:var(--text-secondary);margin-bottom:32px;font-size:1rem">Family income below ₹8 lakh/year & 60%+ in 12th? You may be eligible.</p>
+      <a href="login.html#register" class="btn btn-primary btn-xl">Start Free Application →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="font-size:1.2rem">🎓</span>
+          <strong>PMSSS Scholarship Portal</strong>
+        </div>
+        <div class="footer-text">© 2024 Prime Minister's Special Scholarship Scheme. Government of India.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Help & Support</a>
+        <a href="login.html">Admin Login</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  // Redirect if already logged in
+  Auth.redirectIfLoggedIn();
+</script>
+</body>
+</html>
