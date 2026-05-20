@@ -162,8 +162,14 @@ async function submitApplication() {
     if (!confirm('Are you sure you want to submit your application? You cannot edit it after submission.')) return;
 
     Loader.show('Submitting application...');
-    await api.applications.submit(app.id);
-    Toast.success('Application submitted successfully!');
+    const submitRes = await api.applications.submit(app.id);
+    if (submitRes.data?.status === 'approved') {
+      Toast.success('Application submitted and accepted by AI verification.');
+    } else if (submitRes.data?.status === 'rejected') {
+      Toast.error(submitRes.data?.remarks || 'Application rejected by AI verification.');
+    } else {
+      Toast.success('Application submitted successfully!');
+    }
     setTimeout(() => location.reload(), 1500);
   } catch (err) {
     Toast.error(err.message);

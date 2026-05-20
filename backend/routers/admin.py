@@ -3,7 +3,7 @@ from bson import ObjectId
 from datetime import datetime
 import uuid
 
-from config import db
+from config import get_db
 from models.disbursement import AdminReview, DisbursementCreate
 from models.application import SCHOLARSHIP_AMOUNTS
 from utils.jwt_utils import get_current_admin
@@ -22,6 +22,7 @@ async def list_all_applications(
     current_user=Depends(get_current_admin),
 ):
     """List all applications with filtering."""
+    db = get_db()
     query = {}
     if status:
         query["status"] = status
@@ -60,6 +61,7 @@ async def get_application_detail(
     current_user=Depends(get_current_admin),
 ):
     """Get full application detail with all CV results."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid ID")
 
@@ -99,6 +101,7 @@ async def review_application(
     current_user=Depends(get_current_admin),
 ):
     """Approve or reject an application."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid ID")
 
@@ -152,6 +155,7 @@ async def disburse_scholarship(
     current_user=Depends(get_current_admin),
 ):
     """Disburse scholarship to an approved application."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid ID")
 
@@ -219,6 +223,7 @@ async def update_status(
     current_user=Depends(get_current_admin),
 ):
     """Update application to 'under_review' status."""
+    db = get_db()
     allowed = ("under_review", "submitted")
     if new_status not in allowed:
         raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed}")
@@ -237,6 +242,7 @@ async def list_disbursements(
     current_user=Depends(get_current_admin),
 ):
     """List all disbursements."""
+    db = get_db()
     skip = (page - 1) * limit
     total = await db.disbursements.count_documents({})
     disbs = await db.disbursements.find({}).sort("disbursed_at", -1).skip(skip).limit(limit).to_list(limit)
@@ -252,6 +258,7 @@ async def get_audit_logs(
     current_user=Depends(get_current_admin),
 ):
     """Get recent audit logs."""
+    db = get_db()
     logs = await db.audit_logs.find({}).sort("timestamp", -1).limit(limit).to_list(limit)
     return success_response(data=[serialize_doc(l) for l in logs])
 
@@ -263,6 +270,7 @@ async def list_students(
     current_user=Depends(get_current_admin),
 ):
     """List all student accounts."""
+    db = get_db()
     skip = (page - 1) * limit
     total = await db.users.count_documents({"role": "student"})
     users = await db.users.find(

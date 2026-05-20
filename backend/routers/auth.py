@@ -1,9 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends, status
-from fastapi.security import HTTPBearer
 from passlib.context import CryptContext
 from datetime import datetime
 
-from config import db
+from config import get_db
 from models.user import UserCreate, UserLogin, UserOut, Token
 from utils.jwt_utils import create_access_token, get_current_user
 from utils.response_utils import serialize_doc, success_response
@@ -23,6 +22,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 @router.post("/register", response_model=dict, status_code=201)
 async def register(user_data: UserCreate):
     """Register a new student account."""
+    db = get_db()
     existing = await db.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=409, detail="Email already registered")
@@ -62,6 +62,7 @@ async def register(user_data: UserCreate):
 @router.post("/login", response_model=dict)
 async def login(credentials: UserLogin):
     """Authenticate user and return JWT token."""
+    db = get_db()
     user = await db.users.find_one({"email": credentials.email})
     if not user or not verify_password(credentials.password, user["password"]):
         raise HTTPException(
@@ -103,6 +104,7 @@ async def get_me(current_user=Depends(get_current_user)):
 async def update_profile(updates: dict, current_user=Depends(get_current_user)):
     """Update own profile (non-sensitive fields only)."""
     from bson import ObjectId
+    db = get_db()
     allowed = {"name", "phone", "state", "dob", "gender"}
     filtered = {k: v for k, v in updates.items() if k in allowed}
     if not filtered:

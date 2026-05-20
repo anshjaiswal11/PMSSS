@@ -3,17 +3,20 @@ from bson import ObjectId
 from datetime import datetime
 import os
 
-from config import db
+from config import get_db
 from utils.jwt_utils import get_current_user, get_current_student
+from utils.bson_utils import make_bson_safe
 from utils.file_utils import save_upload_file, get_full_path
 from utils.response_utils import serialize_doc, success_response
 from models.document import REQUIRED_DOCS, DOC_LABELS
+from services.application_verification import verify_application_documents
 
 router = APIRouter()
 
 
 async def run_cv_pipeline_bg(document_id: str, application_id: str):
     """Background task: run CV pipeline after upload."""
+    db = get_db()
     from services.cv_pipeline import process_document
 
     doc = await db.documents.find_one({"_id": ObjectId(document_id)})
@@ -33,6 +36,7 @@ async def run_cv_pipeline_bg(document_id: str, application_id: str):
         # Add full_path for pipeline
         doc["full_path"] = get_full_path(doc["file_path"])
         result = await process_document(doc, app, all_docs)
+        result = make_bson_safe(result)
 
         cv_status = result.get("overall_status", "manual_review")
 
@@ -57,9 +61,34 @@ async def run_cv_pipeline_bg(document_id: str, application_id: str):
         await db.documents.update_one(
             {"_id": ObjectId(document_id)},
             {"$set": {
-                "cv_status": "manual_review",
-                "cv_results": {"error": str(e), "overall_status": "manual_review"},
+                "cv_status": "failed",
+                "cv_results": {
+                    "error": str(e),
+                    "overall_status": "failed",
+                    "confidence": 0,
+                    "issues": [f"AI verification failed: {e}"],
+                    "checks": {},
+                },
                 "processed_at": datetime.utcnow(),
+            }},
+        )
+        cv_status = "failed"
+
+    app = await db.applications.find_one({"_id": ObjectId(application_id)})
+    if app and app.get("status") == "submitted":
+        final_status, remarks, _ = await verify_application_documents(
+            db,
+            application_id,
+            app,
+        )
+        await db.applications.update_one(
+            {"_id": ObjectId(application_id)},
+            {"$set": {
+                "status": final_status,
+                "reviewed_at": datetime.utcnow(),
+                "reviewed_by": "ai_verification",
+                "reviewer_name": "AI Verification",
+                "remarks": remarks,
             }},
         )
 
@@ -73,6 +102,7 @@ async def upload_document(
     current_user=Depends(get_current_student),
 ):
     """Upload a document for an application. Triggers CV pipeline in background."""
+    db = get_db()
     if doc_type not in REQUIRED_DOCS:
         raise HTTPException(
             status_code=400,
@@ -151,6 +181,7 @@ async def get_application_documents(
     current_user=Depends(get_current_user),
 ):
     """Get all documents for an application."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid application ID")
 
@@ -183,6 +214,7 @@ async def get_document(
     current_user=Depends(get_current_user),
 ):
     """Get a single document with CV results."""
+    db = get_db()
     if not ObjectId.is_valid(document_id):
         raise HTTPException(status_code=400, detail="Invalid document ID")
 
@@ -204,6 +236,7 @@ async def reprocess_document(
     current_user=Depends(get_current_user),
 ):
     """Trigger CV re-processing for a document."""
+    db = get_db()
     if not ObjectId.is_valid(document_id):
         raise HTTPException(status_code=400, detail="Invalid document ID")
 

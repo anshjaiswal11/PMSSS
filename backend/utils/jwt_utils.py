@@ -3,7 +3,7 @@ from typing import Optional
 from jose import JWTError, jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from config import settings, db
+from config import settings, get_db
 from models.user import TokenData
 
 security = HTTPBearer()
@@ -37,6 +37,7 @@ def verify_token(token: str) -> TokenData:
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     from bson import ObjectId
+    db = get_db()
     token_data = verify_token(credentials.credentials)
     user = await db.users.find_one({"_id": ObjectId(token_data.user_id)})
     if user is None:

@@ -13,7 +13,8 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 async def seed_admin():
-    from config import db
+    from config import get_db
+    db = get_db()
     admin_exists = await db.users.find_one({"role": "admin"})
     if not admin_exists:
         await db.users.insert_one({

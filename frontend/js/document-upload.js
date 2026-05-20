@@ -104,6 +104,8 @@ async function loadDocuments() {
       updateCardState(doc.doc_type, doc);
       if (doc.cv_status === 'processing' || doc.cv_status === 'pending') {
         startPolling(doc.doc_type, doc.id);
+      } else if (doc.cv_results) {
+        showCVMiniResult(doc.doc_type, doc);
       }
     });
     updateSubmitButton(res.data?.all_uploaded);
@@ -261,8 +263,16 @@ async function submitApplication() {
   if (!confirm('Submit your application for review? You cannot edit documents after submission.')) return;
   try {
     Loader.show('Submitting...');
-    await api.applications.submit(applicationId);
-    Toast.success('Application submitted! Redirecting...');
+    const res = await api.applications.submit(applicationId);
+    const status = res.data?.status;
+    const remarks = res.data?.remarks;
+    if (status === 'approved') {
+      Toast.success('Application submitted and accepted by AI verification.');
+    } else if (status === 'rejected') {
+      Toast.error(remarks || 'Application rejected by AI verification.');
+    } else {
+      Toast.info(res.message || 'Application submitted.');
+    }
     setTimeout(() => window.location.href = 'status.html', 2000);
   } catch (err) {
     Toast.error(err.message);

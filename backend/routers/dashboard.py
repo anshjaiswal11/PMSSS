@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from datetime import datetime, timedelta
 
-from config import db
-from utils.jwt_utils import get_current_user, get_current_admin, get_current_student
+from config import get_db
+from utils.jwt_utils import get_current_admin, get_current_student
 from utils.response_utils import serialize_doc, success_response
 
 router = APIRouter()
@@ -11,6 +11,7 @@ router = APIRouter()
 @router.get("/admin/stats", response_model=dict)
 async def admin_stats(current_user=Depends(get_current_admin)):
     """Dashboard statistics for admin."""
+    db = get_db()
     total_apps = await db.applications.count_documents({})
     draft = await db.applications.count_documents({"status": "draft"})
     submitted = await db.applications.count_documents({"status": "submitted"})
@@ -101,6 +102,7 @@ async def admin_stats(current_user=Depends(get_current_admin)):
 @router.get("/student/stats", response_model=dict)
 async def student_stats(current_user=Depends(get_current_student)):
     """Dashboard stats for current student."""
+    db = get_db()
     student_id = str(current_user["id"])
 
     app = await db.applications.find_one(

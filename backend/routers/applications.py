@@ -3,8 +3,9 @@ from bson import ObjectId
 from datetime import datetime
 from typing import Optional
 
-from config import db
+from config import get_db
 from models.application import ApplicationCreate, ApplicationUpdate, SCHOLARSHIP_AMOUNTS
+from services.application_verification import verify_application_documents
 from utils.jwt_utils import get_current_user, get_current_student
 from utils.response_utils import serialize_doc, success_response
 
@@ -17,6 +18,7 @@ async def create_application(
     current_user=Depends(get_current_student),
 ):
     """Create a new scholarship application (draft)."""
+    db = get_db()
     # Check for existing non-rejected application
     existing = await db.applications.find_one({
         "student_id": str(current_user["id"]),
@@ -67,6 +69,7 @@ async def create_application(
 @router.get("/my", response_model=dict)
 async def get_my_applications(current_user=Depends(get_current_student)):
     """Get all applications belonging to current student."""
+    db = get_db()
     apps = await db.applications.find(
         {"student_id": str(current_user["id"])}
     ).sort("created_at", -1).to_list(50)
@@ -88,6 +91,7 @@ async def get_application(
     current_user=Depends(get_current_user),
 ):
     """Get a single application by ID."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid application ID")
 
@@ -117,6 +121,7 @@ async def update_application(
     current_user=Depends(get_current_student),
 ):
     """Update a draft application."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid application ID")
 
@@ -160,6 +165,7 @@ async def submit_application(
     current_user=Depends(get_current_student),
 ):
     """Submit application for review. Requires all 5 documents."""
+    db = get_db()
     if not ObjectId.is_valid(application_id):
         raise HTTPException(status_code=400, detail="Invalid application ID")
 
@@ -188,20 +194,39 @@ async def submit_application(
             detail=f"Missing required documents: {', '.join(missing_labels)}",
         )
 
+    final_status, remarks, verified_docs = await verify_application_documents(
+        db,
+        application_id,
+        app,
+    )
+
+    now = datetime.utcnow()
     await db.applications.update_one(
         {"_id": ObjectId(application_id)},
         {"$set": {
-            "status": "submitted",
-            "submitted_at": datetime.utcnow(),
+            "status": final_status,
+            "submitted_at": now,
+            "reviewed_at": now,
+            "reviewed_by": "ai_verification",
+            "reviewer_name": "AI Verification",
+            "remarks": remarks,
         }},
     )
 
     # Audit
     await db.audit_logs.insert_one({
         "actor": str(current_user["id"]),
-        "action": "application_submitted",
+        "action": f"application_submitted_ai_{final_status}",
         "target_id": application_id,
         "timestamp": datetime.utcnow(),
+        "metadata": {"remarks": remarks},
     })
 
-    return success_response(message="Application submitted successfully! We will review your documents.")
+    return success_response(
+        message=f"Application submitted and {final_status} by AI verification.",
+        data={
+            "status": final_status,
+            "remarks": remarks,
+            "documents": [serialize_doc(doc) for doc in verified_docs],
+        },
+    )

@@ -1,1 +1,21 @@
 /.env
+/.venv
+/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+# Ignore the .vscode directory
+/.vscode/
+# Ignore the .idea directory
+/.idea/
+# Ignore the .pytest_cache directory
+/.pytest_cache/
+# Ignore the .mypy_cache directory
+/.mypy_cache/
+# Ignore the .coverage file
+/.coverage
+# Ignore the .coverage.* files
+
+/.coverage.*
+# Ignore the .hypothesis directory
+/.hypothesis/

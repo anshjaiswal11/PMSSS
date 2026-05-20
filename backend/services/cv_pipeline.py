@@ -13,6 +13,47 @@ from services.tamper_service import full_tamper_analysis
 from services.validation_service import validate_by_doc_type, check_eligibility
 
 
+DOC_TYPE_HINTS = {
+    "aadhaar": (
+        "aadhaar", "uidai", "unique identification", "government of india",
+    ),
+    "income_certificate": (
+        "income certificate", "annual income", "tehsildar", "tahsildar",
+        "revenue", "certificate",
+    ),
+    "marksheet": (
+        "marksheet", "mark sheet", "statement of marks", "examination",
+        "percentage", "board", "roll no",
+    ),
+    "bank_passbook": (
+        "passbook", "ifsc", "account number", "bank", "branch",
+        "savings account",
+    ),
+}
+
+
+def infer_document_type(ocr_data: Dict[str, Any]) -> str | None:
+    """Infer the uploaded document type from OCR fields and keywords."""
+    text = (ocr_data.get("raw_text") or "").lower()
+
+    field_matches = {
+        "aadhaar": ["aadhaar_number"],
+        "income_certificate": ["annual_income", "cert_number"],
+        "marksheet": ["percentage", "year", "board", "roll_number"],
+        "bank_passbook": ["account_number", "ifsc_code", "bank_name"],
+    }
+    for guessed_type, fields in field_matches.items():
+        if any(ocr_data.get(field) for field in fields):
+            return guessed_type
+
+    scores = {
+        guessed_type: sum(1 for hint in hints if hint in text)
+        for guessed_type, hints in DOC_TYPE_HINTS.items()
+    }
+    best_type, best_score = max(scores.items(), key=lambda item: item[1])
+    return best_type if best_score > 0 else None
+
+
 async def process_document(
     document: Dict[str, Any],
     application: Dict[str, Any],
@@ -78,6 +119,21 @@ async def process_document(
     result["checks"]["ocr"] = ocr_data
     result["ocr_data"] = ocr_data
 
+    if doc_type != "photo":
+        detected_doc_type = infer_document_type(ocr_data)
+        result["detected_doc_type"] = detected_doc_type
+        result["checks"]["document_type"] = {
+            "expected": doc_type,
+            "detected": detected_doc_type,
+            "passed": detected_doc_type in (None, doc_type),
+        }
+        if detected_doc_type and detected_doc_type != doc_type:
+            result["wrong_document"] = True
+            result["issues"].append(
+                f"Wrong document uploaded: expected {doc_type.replace('_', ' ')}, "
+                f"detected {detected_doc_type.replace('_', ' ')}"
+            )
+
     if "OCR_ERROR" in ocr_data.get("raw_text", ""):
         result["issues"].append("OCR failed — Tesseract may not be installed")
     elif ocr_data.get("extraction_score", 0) < 30:
@@ -139,8 +195,19 @@ async def process_document(
     confidence = _compute_confidence(result, doc_type)
     result["confidence"] = confidence
 
-    if confidence >= 75 and not any("mismatch" in i.lower() or "tampered" in i.lower()
-                                     for i in result["issues"]):
+    blocking_terms = (
+        "wrong document", "mismatch", "not match", "tampered", "ocr failed",
+        "low ocr", "no face", "minimum", "exceeds",
+    )
+    has_blocking_issue = any(
+        any(term in issue.lower() for term in blocking_terms)
+        for issue in result["issues"]
+    )
+
+    if result.get("wrong_document"):
+        result["overall_status"] = "failed"
+        result["confidence"] = min(confidence, 30)
+    elif confidence >= 75 and not has_blocking_issue:
         result["overall_status"] = "passed"
     elif confidence >= 50:
         result["overall_status"] = "manual_review"

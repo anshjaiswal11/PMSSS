@@ -45,6 +45,11 @@ async def connect_db():
     print(f"[OK] Connected to MongoDB: {settings.db_name}")
 
 
+def get_db():
+    """Return the current database reference. Use this instead of importing db directly."""
+    return db
+
+
 async def close_db():
     global client
     if client:
